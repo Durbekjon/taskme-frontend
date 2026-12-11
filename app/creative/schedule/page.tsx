@@ -66,7 +66,7 @@ function parseTime(timeStr: string) {
 }
 
 function ScheduleCard() {
-   const [view, setView] = useState('Week');
+   const [view, setView] = useState('Month');
    const [weekOffset, setWeekOffset] = useState(0);
    const [monthOffset, setMonthOffset] = useState(0);
    const [dayOffset, setDayOffset] = useState(0);

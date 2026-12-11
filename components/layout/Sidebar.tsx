@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { mediaUrl } from '@/libs/media';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -94,7 +95,7 @@ export function Sidebar({
           {role === 'admin' && user?.studio?.logoUrl ? (
             <div className="w-8 h-8 rounded-full flex items-center justify-center shadow-sm overflow-hidden border border-black/5 flex-shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={user.studio.logoUrl} alt="Studio Logo" className="w-full h-full object-cover" />
+              <img src={mediaUrl(user.studio.logoUrl) ?? ''} alt="Studio Logo" className="w-full h-full object-cover" />
             </div>
           ) : (
             <div className="w-8 h-8 rounded-full bg-black flex items-center justify-center shadow-sm flex-shrink-0">
@@ -201,7 +202,7 @@ export function Sidebar({
                   <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold shadow-sm group-hover:bg-red-600 transition-colors overflow-hidden flex-shrink-0">
                     {user?.avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={user.avatarUrl} alt={fullName} className="w-full h-full object-cover" />
+                      <img src={mediaUrl(user.avatarUrl) ?? ''} alt={fullName} className="w-full h-full object-cover" />
                     ) : (
                       initials(fullName, role === 'admin' ? 'ST' : 'CR')
                     )}

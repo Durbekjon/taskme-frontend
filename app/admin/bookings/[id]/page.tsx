@@ -37,6 +37,7 @@ import {
 } from '@/libs/format';
 import Loader from '@/components/ui/Loader';
 import { NumberField } from '@/components/ui/NumberField';
+import { MultiSelect } from '@/components/ui/MultiSelect';
 import { GlassButton } from '@/components/ui/GlassButton';
 import toast from 'react-hot-toast';
 import { UserAdd, Trash, CloseSquare, Edit2 } from 'iconsax-react';
@@ -96,6 +97,7 @@ export default function BookingDetailsPage() {
   const [editingRole, setEditingRole] = useState('');
   const [editingFee, setEditingFee] = useState<number>(0);
   const [editingDeposit, setEditingDeposit] = useState<number>(0);
+  const [editingParts, setEditingParts] = useState<string[]>([]);
 
   // Finance State
   const [clientPayments, setClientPayments] = useState<ClientPayment[]>([]);
@@ -160,6 +162,13 @@ export default function BookingDetailsPage() {
 
   // Only members with a creative profile can be booked as crew.
   const assignableTeam = team.filter(member => member.workerProfileId);
+
+  // A crew member can cover several parts of the day, so the picker is a
+  // multi-select over the booking's event parts.
+  const eventPartOptions = (booking?.eventParts ?? []).map((part) => ({
+    value: part.id,
+    label: part.customName || part.partType || 'Unnamed Event',
+  }));
 
   const startEditing = () => {
     if (!booking) return;
@@ -328,6 +337,7 @@ export default function BookingDetailsPage() {
     setEditingRole(a.role || '');
     setEditingFee(a.agreedFee ?? 0);
     setEditingDeposit(a.deposit ?? 0);
+    setEditingParts((a.assignedParts ?? []).map(p => p.eventPart?.id).filter((id): id is string => !!id));
   };
 
   const cancelEditingAssignment = () => {
@@ -336,7 +346,12 @@ export default function BookingDetailsPage() {
 
   const saveEditingAssignment = async (id: string) => {
     try {
-      const updated = await crewApi.update(id, { role: editingRole, agreedFee: editingFee, deposit: editingDeposit });
+      const updated = await crewApi.update(id, {
+        role: editingRole,
+        agreedFee: editingFee,
+        deposit: editingDeposit,
+        eventPartIds: editingParts,
+      });
       setAssignments(assignments.map(a => a.id === id ? { ...a, ...updated } : a));
       setEditingAssignmentId(null);
       toast.success('Updated');
@@ -621,16 +636,58 @@ export default function BookingDetailsPage() {
         {activeTab === 'events' && (
           <div className="space-y-4">
             <h2 className="text-xl font-bold mb-4">Schedule</h2>
-            {booking.eventParts?.map((part, i) => (
-              <div key={i} className="p-4 bg-gray-50 rounded-2xl border border-black/5">
-                <h3 className="font-bold text-gray-900">{part.partType}</h3>
-                <p className="text-sm text-gray-500">{part.venueName || 'No venue set'}</p>
-                <div className="flex gap-4 mt-2 text-sm font-medium">
-                  <span className="text-green-600">Start: {part.startAt ? new Date(part.startAt).toLocaleString() : '-'}</span>
-                  <span className="text-red-600">End: {part.endAt ? new Date(part.endAt).toLocaleString() : '-'}</span>
+            {booking.eventParts?.map((part, i) => {
+              // Who is actually covering this slot, so the schedule can be
+              // read without flipping to the crew tab.
+              const partCrew = assignments.filter(a =>
+                a.assignedParts?.some(p => p.eventPart?.id === part.id),
+              );
+              return (
+                <div key={i} className="p-4 bg-gray-50 rounded-2xl border border-black/5">
+                  <h3 className="font-bold text-gray-900">{part.customName || part.partType}</h3>
+                  <p className="text-sm text-gray-500">{part.venueName || 'No venue set'}</p>
+                  <div className="flex gap-4 mt-2 text-sm font-medium">
+                    <span className="text-green-600">Start: {part.startAt ? new Date(part.startAt).toLocaleString() : '-'}</span>
+                    <span className="text-red-600">End: {part.endAt ? new Date(part.endAt).toLocaleString() : '-'}</span>
+                  </div>
+
+                  <div className="mt-3 pt-3 border-t border-black/5">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                      Crew ({partCrew.length})
+                    </p>
+                    {partCrew.length === 0 ? (
+                      <p className="text-sm text-gray-400">Nobody assigned to this part yet.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {partCrew.map(a => (
+                          <span
+                            key={a.id}
+                            className="inline-flex items-center gap-2 bg-white border border-black/5 rounded-full pl-1 pr-3 py-1 text-sm shadow-sm"
+                          >
+                            <span className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-[10px] font-bold">
+                              {initials(a.worker.fullName)}
+                            </span>
+                            <span className="font-medium text-gray-900">{a.worker.fullName}</span>
+                            {a.worker.workerPublicId && (
+                              <span className="text-gray-500 font-mono text-xs">{a.worker.workerPublicId}</span>
+                            )}
+                            {a.role && <span className="text-gray-500">· {a.role}</span>}
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                a.status === AssignmentStatus.CONFIRMED ? 'bg-green-500' :
+                                a.status === AssignmentStatus.DECLINED ? 'bg-red-500' :
+                                a.status === AssignmentStatus.ASSIGNED ? 'bg-yellow-500' : 'bg-gray-400'
+                              }`}
+                              title={ASSIGNMENT_STATUS_LABEL[a.status] || a.status}
+                            />
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {(!booking.eventParts || booking.eventParts.length === 0) && (
               <p className="text-gray-500">No schedule parts yet.</p>
             )}
@@ -673,11 +730,24 @@ export default function BookingDetailsPage() {
                           <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-[10px] font-bold">
                             {initials(a.worker.fullName)}
                           </div>
-                          <span className="font-medium text-gray-900">{a.worker.fullName}</span>
+                          <div className="min-w-0">
+                            <div className="font-medium text-gray-900 truncate">{a.worker.fullName}</div>
+                            {a.worker.workerPublicId && (
+                              <div className="text-xs text-gray-500 font-mono">{a.worker.workerPublicId}</div>
+                            )}
+                          </div>
                         </div>
                       </td>
-                      <td className="p-4 text-gray-600">
-                        {a.assignedParts && a.assignedParts.length > 0
+                      <td className="p-4 text-gray-600 min-w-[180px]">
+                        {editingAssignmentId === a.id ? (
+                          <MultiSelect
+                            options={eventPartOptions}
+                            value={editingParts}
+                            onChange={setEditingParts}
+                            placeholder="Select Events..."
+                            emptyMessage="This booking has no event parts yet"
+                          />
+                        ) : a.assignedParts && a.assignedParts.length > 0
                           ? a.assignedParts.map(p => p.eventPart?.customName || p.eventPart?.partType || 'Unnamed Event').filter(Boolean).join(', ')
                           : '—'}
                       </td>
@@ -783,16 +853,13 @@ export default function BookingDetailsPage() {
                         {lookupError && <div className="mt-2 text-xs text-red-600">{lookupError}</div>}
                       </td>
                       <td className="p-3 min-w-[160px]">
-                        <select
-                          value={selectedParts.length > 0 ? selectedParts[0] : ''}
-                          onChange={(e) => setSelectedParts(e.target.value ? [e.target.value] : [])}
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg outline-none focus:border-black"
-                        >
-                          <option value="">Select Event...</option>
-                          {booking.eventParts?.map((part) => (
-                            <option key={part.id} value={part.id}>{part.customName || part.partType || 'Unnamed Event'}</option>
-                          ))}
-                        </select>
+                        <MultiSelect
+                          options={eventPartOptions}
+                          value={selectedParts}
+                          onChange={setSelectedParts}
+                          placeholder="Select Events..."
+                          emptyMessage="This booking has no event parts yet"
+                        />
                       </td>
                       <td className="p-3">
                         <NumberField value={agreedFee} onValueChange={setAgreedFee} className="w-10 px-1 py-2 bg-white border border-gray-200 rounded-lg outline-none focus:border-black text-sm" />

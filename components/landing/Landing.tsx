@@ -540,19 +540,25 @@ function Cta() {
 export function Footer() {
   return (
     <footer className="px-4 pb-10">
-      <div className="max-w-6xl mx-auto glass rounded-[1.75rem] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-600">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-full bg-black flex items-center justify-center">
-            <VideoPlay color="#FFF" size={12} variant="Bold" />
-          </span>
-          <span className="font-semibold text-gray-900">Task.me</span>
-          <span>© {new Date().getFullYear()}</span>
+      <div className="max-w-6xl mx-auto glass rounded-[1.75rem] px-6 py-6 flex flex-col gap-4 text-sm text-gray-600">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-full bg-black flex items-center justify-center">
+              <VideoPlay color="#FFF" size={12} variant="Bold" />
+            </span>
+            <span className="font-semibold text-gray-900">Task.me</span>
+            <span>© {new Date().getFullYear()}</span>
+          </div>
+          <nav className="flex gap-6">
+            <Link href="/privacy" className="hover:text-black">Privacy</Link>
+            <Link href="/terms" className="hover:text-black">Terms</Link>
+            <Link href="/support" className="hover:text-black">Support</Link>
+          </nav>
         </div>
-        <nav className="flex gap-6">
-          <Link href="/privacy" className="hover:text-black">Privacy</Link>
-          <Link href="/terms" className="hover:text-black">Terms</Link>
-          <Link href="/support" className="hover:text-black">Support</Link>
-        </nav>
+        <p className="text-xs text-gray-400 text-center sm:text-left">
+          Task.me is operated by &quot;CODEVISION&quot; MCHJ, Zarzamin ko&apos;chasi, 15-uy, Tuyoqli MFY,
+          Sharof Rashidov tumani, Jizzax viloyati, Uzbekistan.
+        </p>
       </div>
     </footer>
   );

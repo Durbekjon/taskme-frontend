@@ -127,7 +127,10 @@ export const crewApi = {
     api
       .patch<CrewAssignment>(`/crew-assignments/${id}/respond`, { status })
       .then((r) => r.data),
-  update: (id: string, payload: { role?: string; agreedFee?: number; deposit?: number }) =>
+  update: (
+    id: string,
+    payload: { role?: string; agreedFee?: number; deposit?: number; eventPartIds?: string[] },
+  ) =>
     api.patch<CrewAssignment>(`/crew-assignments/${id}`, payload).then((r) => r.data),
   remove: (id: string) => api.delete(`/crew-assignments/${id}`).then((r) => r.data),
 };

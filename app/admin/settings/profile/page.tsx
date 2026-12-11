@@ -1,6 +1,7 @@
 'use client';
 
 import { DeleteAccountCard } from '@/components/settings/DeleteAccountCard';
+import { mediaUrl } from '@/libs/media';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { User, Camera, Call, Sms, Location, Briefcase, Setting2 } from 'iconsax-react';
@@ -101,7 +102,7 @@ export default function ProfileSettingsPage() {
     );
   }
 
-  const avatarSrc = user.avatarUrl ?? null;
+  const avatarSrc = mediaUrl(user.avatarUrl);
   const initials = `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() || user.email[0].toUpperCase();
 
   return (

@@ -78,7 +78,7 @@ function getWeekDates(weekOffset = 0) {
 
 export function ScheduleCard() {
    const router = useRouter();
-   const [view, setView] = useState('Week');
+   const [view, setView] = useState('Month');
    const [weekOffset, setWeekOffset] = useState(0);
    const [monthOffset, setMonthOffset] = useState(0);
    const [dayOffset, setDayOffset] = useState(0);

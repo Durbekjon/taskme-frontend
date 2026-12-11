@@ -1,18 +1,20 @@
 'use client';
 
 import { SearchNormal1, Notification, Setting2, InfoCircle, HambergerMenu } from 'iconsax-react';
+import { mediaUrl } from '@/libs/media';
 import { motion } from 'framer-motion';
 import { displayName } from '@/libs/user-context';
 import { initials } from '@/libs/format';
 import type { AuthUser as User, Notification as AppNotification } from '@/types/api';
 import Loader from '@/components/ui/Loader';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiErrorMessage } from '@/libs/api';
 import { notificationsApi, teamApi } from '@/libs/endpoints';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import { useSocket } from '@/libs/hooks/useSocket';
+import { useDismissable } from '@/libs/hooks/useDismissable';
 
 import Link from 'next/link';
 
@@ -36,7 +38,11 @@ export function Topbar({
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const notificationsRef = useRef<HTMLDivElement>(null);
   const { on } = useSocket();
+
+  // Clicking anywhere else, or pressing Escape, closes the panel.
+  useDismissable(showNotifications, () => setShowNotifications(false), notificationsRef);
 
   // The route reads the user from the JWT; it used to take the id from the
   // path, on a controller that required no authentication at all.
@@ -120,6 +126,12 @@ export function Topbar({
   };
 
   const fullName = displayName(user ?? null);
+  // An owner sees their own studio; a creative can be on several teams, so
+  // they see all of them rather than whichever one invited them last.
+  const studioLabel =
+    role === 'admin'
+      ? (user?.studio?.name ?? '')
+      : (user?.studios ?? []).map((s) => s.name).join(', ');
   // There is no /admin/settings/profile page; team is the admin landing.
   const profileHref =
     role === 'admin' ? '/admin/settings/team' : '/creative/settings/profile';
@@ -166,11 +178,12 @@ export function Topbar({
 
       {/* Studio name. This used to link to `/studio/<slug>`, a route that
           does not exist in the app. */}
-      {user?.studio?.name && (
+      {studioLabel && (
         <span
-          className="text-sm font-semibold text-gray-700 hidden md:block"
+          className="text-sm font-semibold text-gray-700 hidden md:block max-w-[240px] truncate"
+          title={studioLabel}
         >
-          {user.studio.name}
+          {studioLabel}
         </span>
       )}
 
@@ -179,7 +192,7 @@ export function Topbar({
         <div className="hidden sm:block">
           <TopbarIconButton icon={InfoCircle} label="Help" />
         </div>
-        <div className="relative">
+        <div className="relative" ref={notificationsRef}>
           <TopbarIconButton icon={Notification} label="Notifications" badge={unreadCount} onClick={() => setShowNotifications(!showNotifications)} />
           {showNotifications && (
             <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50">
@@ -258,7 +271,7 @@ export function Topbar({
             >
               {user?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatarUrl} alt={fullName} className="w-full h-full object-cover" />
+                <img src={mediaUrl(user.avatarUrl) ?? ''} alt={fullName} className="w-full h-full object-cover" />
               ) : (
                 getInitials(fullName)
               )}

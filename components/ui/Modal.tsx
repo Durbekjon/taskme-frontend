@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useEffect } from 'react';
+import { useDismissable } from '@/libs/hooks/useDismissable';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CloseSquare } from 'iconsax-react';
 
@@ -12,6 +13,9 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+  // Clicking the backdrop (below) or pressing Escape closes the dialog.
+  useDismissable(isOpen, onClose);
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';

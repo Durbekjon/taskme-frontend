@@ -1,5 +1,7 @@
 'use client';
 
+import { useDismissable } from '@/libs/hooks/useDismissable';
+
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Folder, Add, SearchNormal1, Calendar, More, FilterSearch, Grid5, RowVertical, CloseSquare, ArrowLeft2, ArrowRight2 } from 'iconsax-react';
@@ -22,6 +24,8 @@ export default function BookingsPage() {
 
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+  // Escape closes the dialog; the backdrop below handles outside clicks.
+  useDismissable(isFilterModalOpen, () => setIsFilterModalOpen(false));
   
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);

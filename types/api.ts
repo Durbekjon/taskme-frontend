@@ -68,7 +68,10 @@ export interface AuthUser {
   avatarUrl: string | null;
   accountType: string | null;
   studioId: string | null;
+  /** The studio this user owns, if any. */
   studio: { id: string; name: string; logoUrl: string | null } | null;
+  /** Every studio the user works for. A creative can be on several teams. */
+  studios: { id: string; name: string }[];
   roles: string[];
   workerProfileId: string | null;
   workerPublicId: string | null;
@@ -439,14 +442,20 @@ export interface Expense {
 }
 
 export interface StudioFinanceSummary {
+  /** Contracted value of every booking that is not cancelled. */
   revenue: number;
+  /** Client money banked, with refunds already taken off. */
   clientPaymentsReceived: number;
+  clientRefunds: number;
   clientBalance: number;
   workerCosts: number;
   workerPayments: number;
   workerBalance: number;
   otherExpenses: number;
+  /** Contracted revenue less crew costs and expenses. */
   studioProfit: number;
+  /** Money actually in hand: payments received less what has been paid out. */
+  netCash: number;
 }
 
 export interface WorkerFinanceSummary {

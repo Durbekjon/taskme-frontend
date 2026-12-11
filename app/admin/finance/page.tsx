@@ -100,6 +100,10 @@ export default function FinancePage() {
   const profitMargin = summary && summary.revenue > 0
     ? Math.round((summary.studioProfit / summary.revenue) * 100)
     : 0;
+  // How much of what has been invoiced the studio has actually been paid.
+  const collectedShare = summary && summary.revenue > 0
+    ? Math.round((summary.clientPaymentsReceived / summary.revenue) * 100)
+    : 0;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -122,7 +126,7 @@ export default function FinancePage() {
             label="Total revenue"
             value={money(summary?.revenue)}
             icon={TrendingUp}
-            trend={{ value: 'Contracted revenue', positive: true }}
+            subtext="Contracted value of active bookings"
           />
         </BentoCard>
         
@@ -131,7 +135,11 @@ export default function FinancePage() {
             label="Payments received"
             value={money(summary?.clientPaymentsReceived)}
             icon={Receipt}
-            subtext={`Outstanding from clients: ${money(summary?.clientBalance)}`}
+            subtext={
+              summary?.clientRefunds
+                ? `Outstanding: ${money(summary.clientBalance)} · refunded ${money(summary.clientRefunds)}`
+                : `Outstanding from clients: ${money(summary?.clientBalance)}`
+            }
           />
         </BentoCard>
 
@@ -150,7 +158,7 @@ export default function FinancePage() {
             value={money(summary?.studioProfit)}
             icon={Wallet}
             variant="dark"
-            subtext="After all expenses"
+            subtext={`Contracted · cash in hand ${money(summary?.netCash)}`}
           />
         </BentoCard>
       </div>
@@ -202,22 +210,14 @@ export default function FinancePage() {
             <div>
               <h2 className="text-lg font-bold text-white mb-2">Profit margin</h2>
               <p className="text-xs text-gray-400 mb-8 leading-relaxed">
-                The share of total revenue the studio keeps as profit.
+                The share of contracted revenue the studio keeps after crew pay
+                and expenses.
               </p>
 
               <div className="space-y-6">
                 <div>
                   <div className="flex justify-between text-xs mb-2">
-                    <span className="text-gray-400">Target</span>
-                    <span className="font-semibold text-white">50%</span>
-                  </div>
-                  <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-gray-600 rounded-full" style={{ width: '50%' }} />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-xs mb-2">
-                    <span className="text-gray-400">Current</span>
+                    <span className="text-gray-400">Margin</span>
                     <span className="font-semibold text-emerald-400">{profitMargin}%</span>
                   </div>
                   <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
@@ -227,9 +227,28 @@ export default function FinancePage() {
                     />
                   </div>
                 </div>
+                <div>
+                  <div className="flex justify-between text-xs mb-2">
+                    <span className="text-gray-400">Collected so far</span>
+                    <span className="font-semibold text-white">{collectedShare}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-white/70 rounded-full transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.max(0, collectedShare))}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-gray-500 mt-2">
+                    {money(summary?.clientPaymentsReceived)} of {money(summary?.revenue)} invoiced
+                  </p>
+                </div>
+                <div className="flex justify-between items-baseline pt-2 border-t border-gray-800/80">
+                  <span className="text-xs text-gray-400">Cash in hand</span>
+                  <span className="text-lg font-bold text-white">{money(summary?.netCash)}</span>
+                </div>
               </div>
             </div>
-            
+
             <div className="mt-8 pt-4 border-t border-gray-800/80 text-xs text-gray-400 flex justify-between items-center">
               <span>Status</span>
               <span className={profitMargin >= 40 ? "text-emerald-400 font-semibold" : "text-yellow-400 font-semibold"}>

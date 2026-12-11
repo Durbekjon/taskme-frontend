@@ -1,5 +1,8 @@
 'use client';
 
+import { useDismissable } from '@/libs/hooks/useDismissable';
+import { mediaUrl } from '@/libs/media';
+
 import { useState, useEffect } from 'react';
 import { BentoCard } from '@/components/ui/BentoCard';
 import { GlassButton } from '@/components/ui/GlassButton';
@@ -22,6 +25,8 @@ export default function TeamManagementPage() {
   
   // Modal states
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  // Escape closes the dialog; the backdrop below handles outside clicks.
+  useDismissable(isInviteModalOpen, () => setIsInviteModalOpen(false));
   const [creativeIdInput, setCreativeIdInput] = useState('');
   const [isInviting, setIsInviting] = useState(false);
 
@@ -101,7 +106,7 @@ export default function TeamManagementPage() {
          >
            {m.avatarUrl ? (
              // eslint-disable-next-line @next/next/no-img-element
-             <img src={m.avatarUrl} alt={memberName(m)} className="w-full h-full object-cover" />
+             <img src={mediaUrl(m.avatarUrl) ?? ''} alt={memberName(m)} className="w-full h-full object-cover" />
            ) : (
              getInitials(memberName(m))
            )}
@@ -168,8 +173,14 @@ export default function TeamManagementPage() {
 
       {/* Invite Modal */}
       {isInviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl relative">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+          onClick={() => setIsInviteModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button 
               onClick={() => setIsInviteModalOpen(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-900"

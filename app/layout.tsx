@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     title: 'Task.me — Creative Studio Manager',
     description: 'The all-in-one platform for creative studios, production houses, and freelancers.',
   },
+  verification: {
+    other: { 'facebook-domain-verification': 'sxudaxarhzvouez6renptwut3t711i' },
+  },
 };
 
 export const viewport: Viewport = {

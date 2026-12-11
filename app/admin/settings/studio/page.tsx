@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { mediaUrl } from '@/libs/media';
 import { motion } from 'framer-motion';
 import { Building, Camera, Global, Call, Sms, Location, Money4, Timer } from 'iconsax-react';
 import { studioApi } from '@/libs/endpoints';
@@ -111,7 +112,7 @@ export default function StudioSettingsPage() {
     );
   }
 
-  const logoSrc = studio?.logoUrl ?? null;
+  const logoSrc = mediaUrl(studio?.logoUrl);
 
   return (
     <motion.div

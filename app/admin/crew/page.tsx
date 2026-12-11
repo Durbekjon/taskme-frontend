@@ -230,7 +230,15 @@ export default function CrewPage() {
                             {ASSIGNMENT_STATUS_LABEL[assignment.status]}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-500">{assignment.role} • {money(assignment.agreedFee)}</p>
+                        <p className="text-sm text-gray-500">
+                          {assignment.worker.workerPublicId && (
+                            <>
+                              <span className="font-mono text-gray-700">{assignment.worker.workerPublicId}</span>
+                              {' • '}
+                            </>
+                          )}
+                          {assignment.role} • {money(assignment.agreedFee)}
+                        </p>
                         {(assignment.assignedParts?.length ?? 0) > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1">
                             {assignment.assignedParts.map((ap) => (

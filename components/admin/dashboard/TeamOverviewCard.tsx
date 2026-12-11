@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { mediaUrl } from '@/libs/media';
 import Link from 'next/link';
 import { BentoCard } from '@/components/ui/BentoCard';
 import { ArrowRight2 } from 'iconsax-react';
@@ -84,7 +85,7 @@ export function TeamOverviewCard() {
                 >
                   {member.avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={member.avatarUrl} alt={memberName(member)} className="w-full h-full object-cover" />
+                    <img src={mediaUrl(member.avatarUrl) ?? ''} alt={memberName(member)} className="w-full h-full object-cover" />
                   ) : (
                     initials(memberName(member))
                   )}
