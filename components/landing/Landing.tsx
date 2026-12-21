@@ -556,8 +556,7 @@ export function Footer() {
           </nav>
         </div>
         <p className="text-xs text-gray-400 text-center sm:text-left">
-          Task.me is operated by &quot;CODEVISION&quot; MCHJ, Zarzamin ko&apos;chasi, 15-uy, Tuyoqli MFY,
-          Sharof Rashidov tumani, Jizzax viloyati, Uzbekistan.
+          Task.me is operated by &quot;CODEVISION&quot; MCHJ, 8014 Plantation Dr, West Chester, Ohio 45069.
         </p>
       </div>
     </footer>
